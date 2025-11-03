@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seasonal Overlap of Floriade and Competitors (2025)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    html, body { height: 100%; margin: 0; }
+    #map { height: 100vh; }
+    .title-bar {
+      position: absolute; z-index: 999; left: 12px; top: 12px;
+      background: rgba(255,255,255,.9); padding: 10px 12px; border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.08);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; line-height: 1.25;
+      max-width: 340px;
+    }
+    .title-bar h1 { font-size: 16px; margin: 0 0 6px; }
+    .title-bar p, .title-bar small { font-size: 12px; margin: 0; color: #444; }
+    .title-bar small { color:#666; display:block; margin-top:6px; }
+
+    .legend { position: absolute; z-index: 999; right: 12px; bottom: 12px; background: rgba(255,255,255,.95); padding: 10px 12px; border-radius: 12px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+    .legend .row { display: flex; align-items: center; margin: 6px 0; }
+    .swatch { width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; border: 1px solid rgba(0,0,0,.15); }
+
+    .leaflet-tooltip { box-shadow: 0 2px 10px rgba(0,0,0,.06); border:1px solid rgba(0,0,0,.12); white-space: nowrap; }
+    .tip-spring { background:#fff0f6; border-color:#f48fb1; }
+    .tip-autumn { background:#fff3e0; border-color:#ffcc80; }
+    .tip-year { background:#f1f8e9; border-color:#aed581; }
+  </style>
+</head>
+<body>
+  <div class="title-bar">
+    <h1>Seasonal Overlap of Floriade and Competitors (2025)</h1>
+    <p>Australia's main flower festivals by location and season</p>
+    <small>This interactive map highlights Floriade’s geographic position and the timing overlap with key competitors across Australia’s seasonal festival calendar.</small>
+  </div>
+  <div id="map"></div>
+  <div class="legend">
+    <div style="font-weight:700; margin-bottom:6px;">Legend: Key Competitors &amp; Color Codes</div>
+    <div class="row"><span class="swatch" style="background:#e91e63"></span><b>Pink:</b> Spring Events (Sep–Oct)</div>
+    <div class="row"><span class="swatch" style="background:#ff9800"></span><b>Orange:</b> Autumn Events (Feb–Apr)</div>
+    <div class="row"><span class="swatch" style="background:#4caf50"></span><b>Green:</b> Year-round Attractions</div>
+    <hr style="border:none; border-top:1px solid rgba(0,0,0,.1); margin:8px 0;"/>
+    <div class="row"><span class="swatch" style="background:#e91e63"></span>Toowoomba Carnival of Flowers (QLD)</div>
+    <div class="row"><span class="swatch" style="background:#e91e63"></span>Tesselaar Tulip Festival (VIC)</div>
+    <div class="row"><span class="swatch" style="background:#e91e63"></span>Hunter Valley Gardens Spring Festival (NSW)</div>
+    <hr style="border:none; border-top:1px solid rgba(0,0,0,.1); margin:8px 0;"/>
+    <div class="row"><span class="swatch" style="background:#ff9800"></span>Melbourne Int'l Flower & Garden Show (VIC)</div>
+    <div class="row"><span class="swatch" style="background:#ff9800"></span>Canberra Balloon Spectacular (ACT)</div>
+    <div class="row"><span class="swatch" style="background:#ff9800"></span>Enlighten Festival (ACT)</div>
+    <hr style="border:none; border-top:1px solid rgba(0,0,0,.1); margin:8px 0;"/>
+    <div class="row"><span class="swatch" style="background:#4caf50"></span>National Arboretum Canberra (ACT)</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const map = L.map('map').setView([-33.5, 147.0], 5);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap & CARTO' }).addTo(map);
+
+    const COLORS = { spring: '#e91e63', autumn: '#ff9800', year: '#4caf50' };
+
+    const springLayer = L.layerGroup().addTo(map);
+    const autumnLayer = L.layerGroup().addTo(map);
+    const yearLayer   = L.layerGroup().addTo(map);
+
+    function circle(color) {
+      return L.divIcon({
+        className: 'custom-pin',
+        html: `<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="${color}" stroke="rgba(0,0,0,.2)"/></svg>`,
+        iconSize: [22,22], iconAnchor:[11,11]
+      });
+    }
+
+    function addMarker(lat, lng, layer, color, title, timeText, offsetX=10, offsetY=0) {
+      const tipClass = color===COLORS.spring?'tip-spring':color===COLORS.autumn?'tip-autumn':'tip-year';
+      L.marker([lat, lng], { icon: circle(color) }).addTo(layer)
+        .bindTooltip(`<b>${title}</b><br/><span style='font-size:12px;color:#444;'>${timeText}</span>`, {
+          permanent:true, direction:'right', offset:[offsetX, offsetY], className:tipClass
+        });
+    }
+
+    // Non-overlapping labels via small offsets
+    addMarker(-35.2835, 149.1269, springLayer, COLORS.spring, 'Floriade — ACT', 'Sep–Oct', 20, -10);
+    addMarker(-27.565, 151.955, springLayer, COLORS.spring, 'Toowoomba Carnival of Flowers — QLD', 'Sep', 15, 10);
+    addMarker(-37.83, 145.36, springLayer, COLORS.spring, 'Tesselaar Tulip Festival — VIC', 'Sep–Oct', 15, -10);
+    addMarker(-32.778, 151.3, springLayer, COLORS.spring, 'Hunter Valley Gardens Spring Festival — NSW', 'Sep–Oct', 25, 15);
+
+    addMarker(-37.806, 144.971, autumnLayer, COLORS.autumn, "Melbourne Int'l Flower & Garden Show — VIC", 'Mar–Apr', 20, -10);
+    addMarker(-35.29, 149.125, autumnLayer, COLORS.autumn, 'Canberra Balloon Spectacular — ACT', 'Mar', -20, 20);
+    addMarker(-35.279, 149.13, autumnLayer, COLORS.autumn, 'Enlighten Festival — ACT', 'Feb–Mar', 25, -10);
+
+    addMarker(-35.286, 149.07, yearLayer, COLORS.year, 'National Arboretum Canberra — ACT', 'Year-round', 15, 15);
+
+    L.control.layers(null, {
+      '🌼 Spring': springLayer,
+      '🍂 Autumn': autumnLayer,
+      '🌿 Year-round': yearLayer
+    }, { collapsed:true }).addTo(map);
+
+    const group = L.featureGroup([springLayer, autumnLayer, yearLayer]);
+    map.fitBounds(group.getBounds().pad(0.2));
+
+    // Quick zoom to Canberra cluster
+    const canberraBounds = L.latLngBounds([[-35.33,149.05],[-35.25,149.15]]);
+    const zoomBtn = L.control({position:'topright'});
+    zoomBtn.onAdd = function(){
+      const div = L.DomUtil.create('div','zoom-btn');
+      div.innerHTML = '<button style="background:#fff;border:1px solid #ccc;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;">Focus Canberra</button>';
+      div.onclick = ()=> map.fitBounds(canberraBounds.pad(0.1));
+      return div;
+    };
+    zoomBtn.addTo(map);
+  </script>
+</body>
+</html>
